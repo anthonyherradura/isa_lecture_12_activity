@@ -41,4 +41,4 @@ Type a patient's name, press **Submit**, and the page shows that patient's ID an
 { "patients": [ { "patientid": 3, "name": "Jack Ma", "DoB": "1978-02-11" } ] }
 ```
 
-**Warning: this version is intentionally vulnerable to SQL injection** for a lecture activity. The name is pasted directly into the SQL, so input like `' OR 1=1 -- ` (with a trailing space) returns every patient. Don't put real data in it, and restore the parameterized query in `server.js` afterwards.
+The name is passed to MySQL as a query parameter, so it can't be used for SQL injection.
