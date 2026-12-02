@@ -9,18 +9,29 @@ Type a patient's name, press **Submit**, and the page shows that patient's ID an
 ## Setup
 
 1. Install Node.js 22.9 or later and have a MySQL server running.
-2. Create the database and table:
-   ```
-   mysql -u root -p < db.sql
-   ```
-   Or paste `db.sql` into phpMyAdmin or MySQL Workbench and run it.
-3. Copy `.env.example` to `.env` and set your MySQL user and password.
-4. Install dependencies and start the server:
+2. Copy `.env.example` to `.env` and set your MySQL user and password.
+3. Install dependencies, create the database and table, and start the server:
    ```
    npm install
+   npm run db:setup
    npm start
    ```
-5. Open http://localhost:3000.
+   `npm run db:setup` runs `db.sql`. It's safe to run again: it never drops tables or adds duplicate rows.
+4. Open http://localhost:3000.
+
+## Deploy on Railway
+
+1. Create a Railway project from this GitHub repo, then add a MySQL database with **+ New → Database → MySQL**.
+2. In the app service's **Variables**, add:
+   ```
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=patients_db
+   ```
+3. In the app service's **Settings → Deploy → Pre-Deploy Command**, enter `npm run db:setup`.
+4. In **Settings → Networking**, click **Generate Domain** to get the public URL.
 
 ## API
 

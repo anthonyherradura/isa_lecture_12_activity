@@ -5,7 +5,8 @@
   "description": "Look up a patient by name from a MySQL database.",
   "main": "server.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "db:setup": "node --env-file-if-exists=.env setup-db.js"
   },
   "engines": {
     "node": ">=22.9"
