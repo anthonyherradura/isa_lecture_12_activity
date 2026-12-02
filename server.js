@@ -18,16 +18,17 @@ const pool = mysql.createPool({
   dateStrings: true,
 });
 
-// Case-insensitive "contains" search, so "jack" finds "Jack Ma".
-// The name is sent as a query parameter, never pasted into the SQL,
-// so input like  ' OR 1=1 --  is searched for as plain text.
-// LIKE wildcards (% and _) are escaped so they also match literally.
+// !!! INTENTIONALLY VULNERABLE TO SQL INJECTION, for a lecture activity !!!
+// The typed name is pasted straight into the SQL text, so input like
+//   ' OR 1=1 --
+// becomes part of the query instead of being searched for.
+// To make it safe again, send the name as a parameter instead:
+//   pool.execute("... WHERE name LIKE ? ESCAPE '!' ...", [pattern])
+// with % and _ in the name escaped as !% and !_.
 async function findPatientsByName(name) {
-  const pattern = `%${name.replace(/[!%_]/g, '!$&')}%`;
-  const [rows] = await pool.execute(
-    "SELECT patientid, name, DoB FROM patients WHERE name LIKE ? ESCAPE '!' ORDER BY name",
-    [pattern]
-  );
+  const sql = `SELECT patientid, name, DoB FROM patients WHERE name LIKE '%${name}%' ORDER BY name`;
+  console.log('Running SQL:', sql); // shows the injected query in the server log
+  const [rows] = await pool.query(sql);
   return rows;
 }
 
@@ -37,9 +38,11 @@ function sendJson(res, status, body) {
 }
 
 async function handlePatientSearch(url, res) {
-  const name = (url.searchParams.get('name') || '').trim();
+  // Not trimmed, so a payload ending in "-- " keeps the space MySQL
+  // needs after -- for it to count as a comment.
+  const name = url.searchParams.get('name') || '';
 
-  if (!name) {
+  if (!name.trim()) {
     return sendJson(res, 400, { error: 'Enter a patient name.' });
   }
   if (name.length > MAX_NAME_LENGTH) {
