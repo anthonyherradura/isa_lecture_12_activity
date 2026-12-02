@@ -15,3 +15,6 @@ INSERT IGNORE INTO patients VALUES
 (1, 'Sara Brown', '1992-05-14'),
 (2, 'John Smith', '1985-09-23'),
 (3, 'Jack Ma', '1978-02-11');
+
+INSERT IGNORE INTO patients VALUES
+(4, 'hi', '2006-11-24');
